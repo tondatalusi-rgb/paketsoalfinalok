@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paket Gabungan Soal Lengkap (Tanpa Duplikat) — Evaluasi II ASN/PPPK</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --border: #e2e8f0;
+      --answer-bg: #ecfdf5;
+      --answer-border: #a7f3d0;
+      --answer-text: #065f46;
+      --audio-bg: #eff6ff;
+      --audio-border: #93c5fd;
+      --audio-text: #1e3a8a;
+      --speaking-bg: #fefce8;
+      --speaking-border: #f59e0b;
+      --voice-active: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 24px 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    header h1 { margin: 0 0 6px; font-size: 1.4rem; color: var(--text); }
+    header p { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .search-input {
+      flex: 1 1 260px;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+
+    .btn-audio {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .btn-audio:hover:not(:disabled) { background: #0369a1; }
+
+    .btn-voice {
+      background: #7c3aed;
+      color: #ffffff;
+    }
+    .btn-voice:hover:not(:disabled) { background: #6d28d9; }
+    .btn-voice.listening {
+      background: var(--voice-active);
+      animation: pulse-ring 1.3s infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      70% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    .btn-toggle {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      margin-top: 10px;
+    }
+    .btn-toggle:hover { background: #dbeafe; }
+
+    .btn-read-card {
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+    }
+    .btn-read-card:hover { background: #e0f2fe; }
+    .btn-read-card.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+
+    /* Panel Audio & Pencarian Suara */
+    .audio-panel {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--audio-bg);
+      border: 1px solid var(--audio-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .audio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .speed-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--audio-text);
+      margin-left: auto;
+    }
+
+    .speed-select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #93c5fd;
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .audio-status {
+      font-size: 0.86rem;
+      color: var(--audio-text);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px dashed var(--audio-border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+    }
+
+    .soal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    /* Highlight kartu saat sedang dibacakan */
+    .soal-card.is-speaking {
+      background: var(--speaking-bg);
+      border: 2px solid var(--speaking-border);
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.2);
+    }
+
+    .soal-card.is-speaking .pertanyaan {
+      background: rgba(245, 158, 11, 0.14);
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+
+    .soal-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .badge {
+      background: #f1f5f9;
+      color: var(--muted);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .pertanyaan { margin: 0; font-size: 1rem; font-weight: 600; color: var(--text); }
+
+    .jawaban-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--answer-bg);
+      border: 1px solid var(--answer-border);
+      color: var(--answer-text);
+      font-size: 0.94rem;
+    }
+    .jawaban-box.show { display: block; }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+    }
+
+    body.dark-mode {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0284c7;
+      --border: #334155;
+      --answer-bg: #064e3b;
+      --answer-border: #10b981;
+      --answer-text: #d1fae5;
+      --audio-bg: #0c4a6e;
+      --audio-border: #0284c7;
+      --audio-text: #e0f2fe;
+      --speaking-bg: #422006;
+      --speaking-border: #f59e0b;
+    }
+
+    body.dark-mode .search-input { background: #0f172a; color: #f1f5f9; border-color: #475569; }
+    body.dark-mode .btn-secondary { background: #334155; color: #f1f5f9; }
+    body.dark-mode .btn-toggle { background: #0c4a6e; color: #e0f2fe; border-color: #0284c7; }
+    body.dark-mode .btn-read-card { background: #075985; color: #e0f2fe; border-color: #38bdf8; }
+    body.dark-mode .btn-read-card.active { background: #f59e0b; color: #0f172a; border-color: #f59e0b; }
+    body.dark-mode .badge { background: #0f172a; color: #cbd5e1; }
+    body.dark-mode .audio-status { background: rgba(15, 23, 42, 0.65); color: #e0f2fe; }
+    body.dark-mode .speed-select { background: #0f172a; color: #f1f5f9; border-color: #38bdf8; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .stat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .stat-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 2px; }
+    .stat-value { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .filter-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .filter-chip.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .opsi-list { margin: 10px 0 4px; padding-left: 18px; font-size: 0.92rem; color: var(--muted); }
+    .opsi-list li.correct-opt {
+      color: var(--answer-text);
+      font-weight: 700;
+      background: var(--answer-bg);
+      border: 1px solid var(--answer-border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      margin: 4px 0;
+      list-style-type: "✓ ";
+    }
+
+    .analisis-box {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .analisis-box.show { display: block; }
+
+    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+
+    .status-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .status-tepat { background: #dcfce7; color: #166534; }
+    .status-cek { background: #fef3c7; color: #92400e; }
+
+    .sumber-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    @media (max-width: 640px) {
+      .speed-wrap { margin-left: 0; width: 100%; }
+      .audio-controls button { flex: 1 1 auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1>PAKET GABUNGAN SOAL LENGKAP (DEDUPLIKASI) — EVALUASI II</h1>
+          <p>Gabungan <strong>50 Soal Bank LAN</strong> + <strong>100 Soal Paket Gabungan Sesi II</strong> (awal 150 butir), digabung menjadi <strong>111 butir unik</strong> untuk pertanyaan &amp; jawaban yang sama.</p>
+        </div>
+        <button type="button" id="themeToggleBtn" class="btn-secondary">🌙 Mode Gelap</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Unik Akhir</div>
+          <div class="stat-value" id="statTotal">111</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Duplikat Digabung</div>
+          <div class="stat-value" id="statDup">39</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Lintas Paket (Gabungan)</div>
+          <div class="stat-value" id="statGabungan">50</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Perlu Dicek</div>
+          <div class="stat-value" id="statCek">1</div>
+        </div>
+      </div>
+
+      <div class="toolbar" style="margin-top: 16px;">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Cari nomor, sumber, topik, pertanyaan, opsi, atau jawaban..."
+          aria-label="Cari soal"
+        />
+        <button type="button" id="toggleAllBtn" class="btn-primary">Tampilkan Semua Jawaban</button>
+        <button type="button" id="toggleAnalisisAllBtn" class="btn-secondary">Tampilkan Semua Analisis</button>
+        <button type="button" id="resetBtn" class="btn-secondary">Reset Filter</button>
+      </div>
+
+      <!-- Panel Kontrol Audio (Text-to-Speech & Speech Recognition) -->
+      <div class="audio-panel" aria-label="Kontrol Audio dan Pencarian Suara">
+        <div class="audio-controls">
+          <button type="button" id="voiceSearchBtn" class="btn-voice">🎙️ Cari Suara</button>
+          <button type="button" id="readAllBtn" class="btn-audio">🔊 Bacakan Semua</button>
+          <button type="button" id="pauseResumeBtn" class="btn-secondary" disabled>⏸️ Jeda</button>
+          <button type="button" id="stopAudioBtn" class="btn-secondary" disabled>⏹️ Hentikan</button>
+          <label class="speed-wrap" for="speedSelect">
+            Kecepatan:
+            <select id="speedSelect" class="speed-select" aria-label="Kecepatan baca">
+              <option value="0.8">0.8x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+            </select>
+          </label>
+        </div>
+        <div class="audio-status" id="audioStatus" role="status" aria-live="polite">
+          <span>🎧</span>
+          <span id="audioStatusText">Siap digunakan. Klik <strong>Cari Suara</strong> untuk mencari lewat mikrofon, atau <strong>Bacakan Semua</strong> untuk mendengarkan soal.</span>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <button type="button" class="filter-chip active" data-paket="all">Semua (111)</button>
+        <button type="button" class="filter-chip" data-paket="Gabungan (LAN + Sesi II)">Gabungan Lintas (50)</button>
+        <button type="button" class="filter-chip" data-paket="Bank Soal LAN (Evaluasi II)">Bank Soal LAN (21)</button>
+        <button type="button" class="filter-chip" data-paket="Paket Gabungan Sesi II">Sesi II (21)</button>
+        <button type="button" class="filter-chip" data-paket="Perlu Dicek">Perlu Dicek (1)</button>
+      </div>
+    </header>
+
+    <main id="soalContainer"></main>
+    <div id="emptyState" class="empty-state">Tidak ada soal yang cocok dengan kata kunci atau filter pencarian.</div>
+  </div>
+
+  <script>
+    const dataSoal = [{"id": "G-1", "no": 1, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-1", "A-43", "B-10"], "topik": "Batch 4 (Soal 1)", "pertanyaan": "Suatu keputusan telah diambil dalam situasi yang berkaitan dengan \"Smart ASN\". Bagaimana keputusan tersebut seharusnya dinilai berdasarkan materi?", "opsi": ["profil ASN yang diperlukan untuk mendukung birokrasi berkelas dunia dalam menghadapi perubahan lingkungan strategis", "profil ASN yang diperlukan dengan mendukung birokrasi berkelas dunia dalam menghadapi perubahan lingkungan strategis", "profil ASN yang diperlukan untuk mendukung birokrasi berkelas dunia dalam menghadapi rutinitas lingkungan strategis", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "profil ASN yang diperlukan untuk mendukung birokrasi berkelas dunia dalam menghadapi perubahan lingkungan strategis", "status": "Tepat", "analisis": "Smart ASN dibentuk untuk menghadapi \"perubahan lingkungan strategis\" yang dinamis, bukan sekadar \"rutinitas\".", "sumber": "LAN-1, A-43, B-10"}, {"id": "G-2", "no": 2, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-2", "A-19", "B-25"], "topik": "Batch 4 (Soal 2)", "pertanyaan": "Suatu unit kerja menghadapi situasi yang berkaitan dengan \"bela negara dan kepentingan nasional\". Analisis yang paling tepat terhadap situasi tersebut adalah ...", "opsi": ["mengutamakan kepentingan bangsa dan negara serta melaksanakan tugas dalam kerangka NKRI.", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "mengutamakan kepentingan bangsa atau negara serta melaksanakan tugas dalam kerangka NKRI", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "mengutamakan kepentingan organisasi dan unit kerja serta melaksanakan tugas dalam kerangka NKRI", "mengutamakan kepentingan bangsa dan negara terutama melaksanakan tugas dalam kerangka NKRI"], "jawaban": "mengutamakan kepentingan bangsa dan negara serta melaksanakan tugas dalam kerangka NKRI.", "status": "Tepat", "analisis": "Prinsip bela negara menempatkan kepentingan bangsa dan negara di atas kepentingan unit kerja \"serta\" (setara/bersamaan) melaksanakan tugas dalam kerangka NKRI.", "sumber": "LAN-2, A-19, B-25"}, {"id": "G-3", "no": 3, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-3"], "topik": "Batch 4 (Soal 3)", "pertanyaan": "Jika Anda menghadapi situasi yang berkaitan dengan konsep yang dibahas dalam materi Analisis Isu Kontemporer, tindakan yang paling tepat dilakukan adalah ...", "opsi": ["Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "sesuatu yang modern, eksis dan terjadi, terutama masih berlangsung sampai sekarang", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "sesuatu yang modern, eksis dan terjadi, serta masih berlangsung sampai sekarang"], "jawaban": "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "status": "Tepat", "analisis": "Sumber: Batch 4 (Soal 3) (Soal 3). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-3"}, {"id": "G-4", "no": 4, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-4"], "topik": "Batch 4 (Soal 4)", "pertanyaan": "Perbandingan yang paling tepat untuk menjelaskan konsep yang dibahas dalam materi Loyal adalah ...", "opsi": ["harus diutamakan ASN dalam mengimplementasikan kebijakan publik", "sebaiknya diutamakan ASN dalam mengimplementasikan kebijakan publik", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi"], "jawaban": "harus diutamakan ASN dalam mengimplementasikan kebijakan publik", "status": "Tepat", "analisis": "Sumber: Batch 4 (Soal 4) (Soal 4). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-4"}, {"id": "G-5", "no": 5, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-5"], "topik": "Batch 4 (Soal 5)", "pertanyaan": "Apakah pemahaman yang paling tepat mengenai \"nilai dasar Harmonis\"?", "opsi": ["mendorong ASN menghargai setiap orang apa pun latar belakangnya", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan"], "jawaban": "mendorong ASN menghargai setiap orang apa pun latar belakangnya", "status": "Tepat", "analisis": "Sumber: Batch 4 (Soal 5) (Soal 5). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-5"}, {"id": "G-6", "no": 6, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-6", "A-13", "B-35"], "topik": "Batch 4 (Soal 6)", "pertanyaan": "Suatu keputusan telah diambil dalam situasi yang berkaitan dengan \"nilai dasar BerAKHLAK\". Bagaimana keputusan tersebut seharusnya dinilai berdasarkan materi?", "opsi": ["merupakan core values ASN yang mencakup Berorientasi Pelayanan, Akuntabel, Kompeten, Harmonis, Loyal, Adaptif, dan Kolaboratif", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "merupakan core values ASN yang mencakup Berorientasi Pelayanan, berorientasi terutama pada pencapaian target, Kompeten, Harmonis, Loyal, Adaptif, dan Kolaboratif", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "merupakan core values ASN yang mencakup Berorientasi Pelayanan, Akuntabel, Kompeten, Harmonis, Loyal, Adaptif, atau Kolaboratif"], "jawaban": "merupakan core values ASN yang mencakup Berorientasi Pelayanan, Akuntabel, Kompeten, Harmonis, Loyal, Adaptif, dan Kolaboratif", "status": "Tepat", "analisis": "Ketujuh nilai dasar BerAKHLAK merupakan satu kesatuan utuh (menggunakan konjungsi kumulatif \"dan\"), bukan pilihan (\"atau\").", "sumber": "LAN-6, A-13, B-35"}, {"id": "G-7", "no": 7, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-7"], "topik": "Batch 4 (Soal 7)", "pertanyaan": "Seorang ASN/PPPK menghadapi situasi kerja yang berkaitan dengan \"pertanggungjawaban kinerja\". Tindakan yang paling tepat adalah ...", "opsi": ["menuntut pegawai perlu menjelaskan proses dan hasil pekerjaan serta dasar tindakan yang diambil", "menuntut pegawai dapat menjelaskan proses dan hasil pekerjaan terutama dasar tindakan yang diambil", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "menuntut pegawai dapat menjelaskan proses dan hasil pekerjaan serta dasar tindakan yang diambil"], "jawaban": "menuntut pegawai perlu menjelaskan proses dan hasil pekerjaan serta dasar tindakan yang diambil", "status": "Tepat", "analisis": "Sumber: Batch 4 (Soal 7) (Soal 7). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-7"}, {"id": "G-8", "no": 8, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-8"], "topik": "Batch 4 (Soal 8)", "pertanyaan": "Manakah pernyataan yang paling tepat mengenai \"kemampuan awal bela negara\"?", "opsi": ["mencakup kesehatan jasmani dan mental, kesiapsiagaan jasmani dan mental, etika, etiket, moral, serta kearifan lokal", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "mencakup kesehatan jasmani dan mental, kesiapsiagaan jasmani dan mental, etika, etiket, moral, terutama kearifan lokal", "mencakup kesehatan jasmani atau mental, kesiapsiagaan jasmani dan mental, etika, etiket, moral, serta kearifan lokal"], "jawaban": "mencakup kesehatan jasmani dan mental, kesiapsiagaan jasmani dan mental, etika, etiket, moral, serta kearifan lokal", "status": "Tepat", "analisis": "Sumber: Batch 4 (Soal 8) (Soal 8). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-8"}, {"id": "G-9", "no": 9, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-9", "A-39", "B-44"], "topik": "Batch 4 (Soal 9)", "pertanyaan": "Dari pilihan berikut, manakah pernyataan yang paling tepat mengenai \"melaksanakan tugas dengan kualitas terbaik\"?", "opsi": ["merupakan salah satu panduan perilaku nilai Kompeten", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi"], "jawaban": "merupakan salah satu panduan perilaku nilai Kompeten", "status": "Tepat", "analisis": "Dalam Core Values ASN BerAKHLAK, \"melaksanakan tugas dengan kualitas terbaik\" adalah salah satu dari tiga panduan perilaku nilai Kompeten.", "sumber": "LAN-9, A-39, B-44"}, {"id": "G-10", "no": 10, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-10"], "topik": "Batch 4 (Soal 10)", "pertanyaan": "Perbandingan yang paling tepat untuk menjelaskan \"sistem merit\" adalah ...", "opsi": ["pengelolaan ASN yang menekankan kualifikasi, kompetensi, dan kinerja secara adil dan objektif", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "pengelolaan ASN yang menekankan kualifikasi, kompetensi, atau kinerja secara adil dan objektif"], "jawaban": "pengelolaan ASN yang menekankan kualifikasi, kompetensi, dan kinerja secara adil dan objektif", "status": "Tepat", "analisis": "Sumber: Batch 4 (Soal 10) (Soal 10). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-10"}, {"id": "G-11", "no": 11, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-11", "B-41"], "topik": "Batch 6 (Soal 11)", "pertanyaan": "Hubungan sebab-akibat yang paling tepat dalam konteks \"rahasia jabatan dan negara\" adalah ...", "opsi": ["merupakan perilaku loyal yang penting untuk melindungi informasi yang memang berkedudukan sebagai rahasia", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "merupakan perilaku loyal yang penting dengan melindungi informasi yang memang berkedudukan sebagai rahasia"], "jawaban": "merupakan perilaku loyal yang penting untuk melindungi informasi yang memang berkedudukan sebagai rahasia", "status": "Tepat", "analisis": "Sumber: Batch 6 (Soal 11) (Soal 11). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-11, B-41"}, {"id": "G-12", "no": 12, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-12", "A-18", "B-28"], "topik": "Batch 6 (Soal 12)", "pertanyaan": "Suatu unit kerja menghadapi situasi yang berkaitan dengan \"lingkungan kerja kondusif\". Analisis yang paling tepat terhadap situasi tersebut adalah ...", "opsi": ["membangun budaya kerja yang saling menghargai dan mendukung pelayanan publik yang adil", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "membangun budaya kerja yang saling menghargai atau mendukung pelayanan publik yang adil", "membangun budaya kerja yang saling menghargai dan mendukung pelayanan internal yang adil", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan"], "jawaban": "membangun budaya kerja yang saling menghargai dan mendukung pelayanan publik yang adil", "status": "Tepat", "analisis": "Budaya kerja kondusif memadukan sikap saling menghargai \"dan\" mendukung demi mewujudkan \"pelayanan publik\" yang adil.", "sumber": "LAN-12, A-18, B-28"}, {"id": "G-13", "no": 13, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-13"], "topik": "Batch 6 (Soal 13)", "pertanyaan": "Perbandingan yang paling tepat untuk menjelaskan konsep yang dibahas dalam materi Analisis Isu Kontemporer adalah ...", "opsi": ["modal manusia yang tercermin dalam pengetahuan, gagasan, kreativitas, keterampilan, dan produktivitas kerja", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi"], "jawaban": "modal manusia yang tercermin dalam pengetahuan, gagasan, kreativitas, keterampilan, dan produktivitas kerja", "status": "Tepat", "analisis": "Sumber: Batch 6 (Soal 13) (Soal 13). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-13"}, {"id": "G-14", "no": 14, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-14", "A-50"], "topik": "Batch 6 (Soal 14)", "pertanyaan": "Suatu unit kerja menghadapi situasi yang berkaitan dengan \"perubahan dan adaptasi ASN\". Analisis yang paling tepat terhadap situasi tersebut adalah ...", "opsi": ["perlu direspons dengan kemampuan adaptasi, inovasi, dan penyesuaian cara kerja", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "perlu direspons dengan kemampuan adaptasi, inovasi, atau penyesuaian cara kerja"], "jawaban": "perlu direspons dengan kemampuan adaptasi, inovasi, dan penyesuaian cara kerja", "status": "Tepat", "analisis": "Perubahan harus direspons secara menyeluruh dengan adaptasi, inovasi, \"dan\" penyesuaian cara kerja secara terpadu.", "sumber": "LAN-14, A-50"}, {"id": "G-15", "no": 15, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-15"], "topik": "Batch 5 (Soal 15)", "pertanyaan": "Jika Anda menghadapi situasi yang berkaitan dengan konsep yang dibahas dalam materi Loyal, tindakan yang paling tepat dilakukan adalah ...", "opsi": ["harus dijaga sesuai kewenangan dan ketentuan yang berlaku", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan"], "jawaban": "harus dijaga sesuai kewenangan dan ketentuan yang berlaku", "status": "Tepat", "analisis": "Sumber: Batch 5 (Soal 15) (Soal 15). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-15"}, {"id": "G-16", "no": 16, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-16", "B-26"], "topik": "Batch 5 (Soal 16)", "pertanyaan": "Seorang ASN/PPPK menghadapi situasi kerja yang berkaitan dengan \"pelayanan yang adil\". Tindakan yang paling tepat adalah ...", "opsi": ["berarti memberikan layanan secara adil tanpa membedakan penerima berdasarkan latar belakang", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan"], "jawaban": "berarti memberikan layanan secara adil tanpa membedakan penerima berdasarkan latar belakang", "status": "Tepat", "analisis": "Sumber: Batch 5 (Soal 16) (Soal 16). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-16, B-26"}, {"id": "G-17", "no": 17, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-17"], "topik": "Batch 6 (Soal 17)", "pertanyaan": "Manakah pernyataan yang paling tepat mengenai \"integritas\"?", "opsi": ["konsistensi antara nilai, ucapan, dan tindakan yang tercermin dalam pelaksanaan tugas secara jujur dan bertanggung jawab", "konsistensi antara nilai, ucapan, dan tindakan yang tercermin dalam pelaksanaan tugas secara loyal kepada pimpinan dan bertanggung jawab", "konsistensi antara nilai, ucapan, atau tindakan yang tercermin dalam pelaksanaan tugas secara jujur dan bertanggung jawab", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan"], "jawaban": "konsistensi antara nilai, ucapan, dan tindakan yang tercermin dalam pelaksanaan tugas secara jujur dan bertanggung jawab", "status": "Tepat", "analisis": "Sumber: Batch 6 (Soal 17) (Soal 17). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-17"}, {"id": "G-18", "no": 18, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-18", "B-43"], "topik": "Batch 5 (Soal 18)", "pertanyaan": "Bagaimana penerapan \"mentalitas kreatif dan adaptif\" yang tepat dalam pelaksanaan tugas ASN/PPPK?", "opsi": ["merupakan bagian dari mentalitas kreatif dan adaptif", "merupakan bagian dari mentalitas kreatif atau adaptif", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi"], "jawaban": "merupakan bagian dari mentalitas kreatif dan adaptif", "status": "Tepat", "analisis": "Sumber: Batch 5 (Soal 18) (Soal 18). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-18, B-43"}, {"id": "G-19", "no": 19, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-19"], "topik": "Batch 5 (Soal 19)", "pertanyaan": "Manakah pernyataan yang paling tepat mengenai \"bela negara dan kepentingan nasional\"?", "opsi": ["upaya mencapai tujuan nasional dengan menempatkan kepentingan bangsa dan negara di atas kepentingan pribadi atau golongan", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "upaya mencapai tujuan nasional dengan menempatkan kepentingan organisasi dan unit kerja di atas kepentingan pribadi atau golongan"], "jawaban": "upaya mencapai tujuan nasional dengan menempatkan kepentingan bangsa dan negara di atas kepentingan pribadi atau golongan", "status": "Tepat", "analisis": "Sumber: Batch 5 (Soal 19) (Soal 19). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-19"}, {"id": "G-20", "no": 20, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-20"], "topik": "Batch 5 (Soal 20)", "pertanyaan": "Apakah pemahaman yang paling tepat mengenai \"penggunaan barang milik negara\"?", "opsi": ["harus dilakukan secara bertanggung jawab, efektif, dan efisien", "sebaiknya dilakukan secara bertanggung jawab, efektif, dan efisien", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "harus dilakukan secara bertanggung jawab, efektif, atau efisien"], "jawaban": "harus dilakukan secara bertanggung jawab, efektif, dan efisien", "status": "Tepat", "analisis": "Sumber: Batch 5 (Soal 20) (Soal 20). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-20"}, {"id": "G-21", "no": 21, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-21", "B-21"], "topik": "Batch 5 (Soal 21)", "pertanyaan": "Bagaimana penerapan konsep yang dibahas dalam materi Wawasan Kebangsaan dan Nilai-Nilai Bela Negara yang tepat dalam pelaksanaan tugas ASN/PPPK?", "opsi": ["menjadi salah satu landasan kehidupan berbangsa dan bernegara yang harus dijunjung ASN", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "menjadi salah satu landasan kehidupan berbangsa dan bernegara yang sebaiknya dijunjung ASN", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "menjadi salah satu landasan kehidupan berbangsa dan bernegara yang harus dijunjung ASN", "status": "Tepat", "analisis": "Sumber: Batch 5 (Soal 21) (Soal 21). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-21, B-21"}, {"id": "G-22", "no": 22, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-22", "B-6"], "topik": "Batch 5 (Soal 22)", "pertanyaan": "Hubungan sebab-akibat yang paling tepat dalam konteks \"lintas fungsi\" adalah ...", "opsi": ["dapat membantu mengatasi persoalan yang lintas fungsi atau membutuhkan kontribusi beberapa pihak", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan"], "jawaban": "dapat membantu mengatasi persoalan yang lintas fungsi atau membutuhkan kontribusi beberapa pihak", "status": "Tepat", "analisis": "Sumber: Batch 5 (Soal 22) (Soal 22). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-22, B-6"}, {"id": "G-23", "no": 23, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-23", "B-40", "B-42"], "topik": "Batch 5 (Soal 23)", "pertanyaan": "Hubungan sebab-akibat yang paling tepat dalam konteks \"melaksanakan tugas dengan kualitas terbaik\" adalah ...", "opsi": ["merupakan salah satu panduan perilaku nilai Kompeten", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "merupakan salah satu panduan perilaku nilai Kompeten", "status": "Tepat", "analisis": "Sumber: Batch 5 (Soal 23) (Soal 23). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-23, B-40, B-42"}, {"id": "G-24", "no": 24, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-24"], "topik": "Batch 5 (Soal 24)", "pertanyaan": "Apakah pemahaman yang paling tepat mengenai \"inovasi\"?", "opsi": ["penerapan gagasan baru atau perbaikan yang dapat membantu menyelesaikan persoalan", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "penerapan gagasan baru atau perbaikan yang dapat membantu menyelesaikan persoalan", "status": "Tepat", "analisis": "Sumber: Batch 5 (Soal 24) (Soal 24). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-24"}, {"id": "G-25", "no": 25, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-25", "A-37", "B-13"], "topik": "Batch 5 (Soal 25)", "pertanyaan": "Suatu unit kerja menghadapi situasi yang berkaitan dengan \"efektif dan efisien\". Analisis yang paling tepat terhadap situasi tersebut adalah ...", "opsi": ["penggunaan sumber daya publik harus menghasilkan manfaat yang optimal dengan cara yang bertanggung jawab", "penggunaan sumber daya publik sebaiknya menghasilkan manfaat yang optimal dengan cara yang bertanggung jawab", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi"], "jawaban": "penggunaan sumber daya publik harus menghasilkan manfaat yang optimal dengan cara yang bertanggung jawab", "status": "Tepat", "analisis": "Prinsip efektif dan efisien dalam pengelolaan sumber daya publik bersifat wajib/imperatif (\"harus menghasilkan manfaat yang optimal\"), bukan sekadar anjuran.", "sumber": "LAN-25, A-37, B-13"}, {"id": "G-26", "no": 26, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-26", "B-27"], "topik": "Batch 3 (Soal 26)", "pertanyaan": "Dari pilihan berikut, manakah pernyataan yang paling tepat mengenai \"mass communication, termasuk hoaks\"?", "opsi": ["bagian isu mass communication yang perlu diwaspadai dalam konteks isu strategis kontemporer", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi"], "jawaban": "bagian isu mass communication yang perlu diwaspadai dalam konteks isu strategis kontemporer", "status": "Tepat", "analisis": "Sumber: Batch 3 (Soal 26) (Soal 26). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-26, B-27"}, {"id": "G-27", "no": 27, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-27", "B-39"], "topik": "Batch 3 (Soal 27)", "pertanyaan": "Bagaimana penerapan \"kepentingan publik\" yang tepat dalam pelaksanaan tugas ASN/PPPK?", "opsi": ["diperlukan ASN agar pelayanan tidak sekadar memenuhi prosedur tetapi berorientasi pada kepentingan masyarakat", "diperlukan ASN agar pelayanan tidak sekadar memenuhi prosedur tetapi berorientasi pada kepentingan aparatur", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan"], "jawaban": "diperlukan ASN agar pelayanan tidak sekadar memenuhi prosedur tetapi berorientasi pada kepentingan masyarakat", "status": "Tepat", "analisis": "Sumber: Batch 3 (Soal 27) (Soal 27). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-27, B-39"}, {"id": "G-28", "no": 28, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-28", "B-8"], "topik": "Batch 3 (Soal 28)", "pertanyaan": "Suatu keputusan telah diambil dalam situasi yang berkaitan dengan \"studi kasus kolaboratif\". Bagaimana keputusan tersebut seharusnya dinilai berdasarkan materi?", "opsi": ["menekankan kemampuan menerapkan kerja sama, pembagian peran, dan pemanfaatan sumber daya untuk tujuan bersama", "menekankan kemampuan menerapkan kerja sama, pembagian peran, atau pemanfaatan sumber daya untuk tujuan bersama", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "menekankan kemampuan menerapkan kerja sama, pembagian peran, dan pemanfaatan sumber daya untuk tujuan bersama", "status": "Tepat", "analisis": "Sumber: Batch 3 (Soal 28) (Soal 28). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-28, B-8"}, {"id": "G-29", "no": 29, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-29", "A-1", "B-33"], "topik": "Batch 3 (Soal 29)", "pertanyaan": "Suatu keputusan telah diambil dalam situasi yang berkaitan dengan \"gap analysis\". Bagaimana keputusan tersebut seharusnya dinilai berdasarkan materi?", "opsi": ["perbandingan antara kinerja aktual dengan kinerja potensial atau yang diharapkan", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "perbandingan antara kinerja aktual dengan kinerja potensial atau yang diharapkan", "status": "Tepat", "analisis": "Gap analysis (analisis kesenjangan) adalah metode membandingkan kinerja aktual saat ini dengan kinerja potensial atau standar yang diharapkan untuk menentukan langkah perbaikan.", "sumber": "LAN-29, A-1, B-33"}, {"id": "G-30", "no": 30, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-30", "B-29"], "topik": "Batch 3 (Soal 30)", "pertanyaan": "Dari pilihan berikut, manakah pernyataan yang paling tepat mengenai konsep yang dibahas dalam materi Loyal?", "opsi": ["merupakan prinsip penting dalam pelaksanaan pelayanan oleh ASN", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "merupakan prinsip penting dalam pelaksanaan pelayanan oleh ASN", "status": "Tepat", "analisis": "Sumber: Batch 3 (Soal 30) (Soal 30). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-30, B-29"}, {"id": "G-31", "no": 31, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-31", "B-14"], "topik": "Batch 3 (Soal 31)", "pertanyaan": "Dari pilihan berikut, manakah pernyataan yang paling tepat mengenai \"aspek normatif kolaborasi\"?", "opsi": ["kolaborasi pemerintahan perlu dilakukan dalam kerangka aturan dan kewenangan yang berlaku", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi"], "jawaban": "kolaborasi pemerintahan perlu dilakukan dalam kerangka aturan dan kewenangan yang berlaku", "status": "Tepat", "analisis": "Sumber: Batch 3 (Soal 31) (Soal 31). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-31, B-14"}, {"id": "G-32", "no": 32, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-32", "B-5"], "topik": "Batch 3 (Soal 32)", "pertanyaan": "Hubungan sebab-akibat yang paling tepat dalam konteks \"korupsi\" adalah ...", "opsi": ["perilaku yang perlu dipahami dan diwaspadai karena dapat merusak integritas serta kinerja pemerintahan", "perilaku yang perlu dipahami atau diwaspadai karena dapat merusak integritas serta kinerja pemerintahan", "perilaku yang perlu dipahami dan diwaspadai karena perlu merusak integritas serta kinerja pemerintahan", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi"], "jawaban": "perilaku yang perlu dipahami dan diwaspadai karena dapat merusak integritas serta kinerja pemerintahan", "status": "Tepat", "analisis": "Sumber: Batch 3 (Soal 32) (Soal 32). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-32, B-5"}, {"id": "G-33", "no": 33, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-33"], "topik": "Batch 3 (Soal 33)", "pertanyaan": "Jika Anda menghadapi situasi yang berkaitan dengan \"whole of government\", tindakan yang paling tepat dilakukan adalah ...", "opsi": ["pendekatan yang mendorong keterpaduan dan koordinasi antarinstansi dalam mencapai tujuan pemerintahan", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "pendekatan yang mendorong keterpaduan atau koordinasi antarinstansi dalam mencapai tujuan pemerintahan", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan"], "jawaban": "pendekatan yang mendorong keterpaduan dan koordinasi antarinstansi dalam mencapai tujuan pemerintahan", "status": "Tepat", "analisis": "Sumber: Batch 3 (Soal 33) (Soal 33). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-33"}, {"id": "G-34", "no": 34, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-34", "B-9"], "topik": "Batch 3 (Soal 34)", "pertanyaan": "Dari pilihan berikut, manakah pernyataan yang paling tepat mengenai konsep yang dibahas dalam materi Berorientasi Pelayanan?", "opsi": ["menyediakan akses bagi warga untuk mengetahui persyaratan, prosedur, biaya, dan informasi terkait layanan", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "menyediakan akses bagi warga dengan mengetahui persyaratan, prosedur, biaya, dan informasi terkait layanan", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi"], "jawaban": "menyediakan akses bagi warga untuk mengetahui persyaratan, prosedur, biaya, dan informasi terkait layanan", "status": "Tepat", "analisis": "Sumber: Batch 3 (Soal 34) (Soal 34). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-34, B-9"}, {"id": "G-35", "no": 35, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-35", "B-38"], "topik": "Batch 3 (Soal 35)", "pertanyaan": "Bagaimana penerapan \"kewaspadaan dini\" yang tepat dalam pelaksanaan tugas ASN/PPPK?", "opsi": ["merupakan bagian kegiatan kesiapsiagaan bela negara yang mendukung kemampuan menghadapi potensi situasi yang beragam", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi"], "jawaban": "merupakan bagian kegiatan kesiapsiagaan bela negara yang mendukung kemampuan menghadapi potensi situasi yang beragam", "status": "Tepat", "analisis": "Sumber: Batch 3 (Soal 35) (Soal 35). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-35, B-38"}, {"id": "G-36", "no": 36, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-36", "B-47"], "topik": "Batch 6 (Soal 36)", "pertanyaan": "Seorang ASN/PPPK menghadapi situasi kerja yang berkaitan dengan \"membangun tim\". Tindakan yang paling tepat adalah ...", "opsi": ["menjadi salah satu kegiatan kesiapsiagaan bela negara", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "menjadi salah satu kegiatan kesiapsiagaan bela negara", "status": "Tepat", "analisis": "Sumber: Batch 6 (Soal 36) (Soal 36). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-36, B-47"}, {"id": "G-37", "no": 37, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-37"], "topik": "Batch 6 (Soal 37)", "pertanyaan": "Perbandingan yang paling tepat untuk menjelaskan \"panduan perilaku Kolaboratif\" adalah ...", "opsi": ["merupakan panduan perilaku Kolaboratif", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan"], "jawaban": "merupakan panduan perilaku Kolaboratif", "status": "Tepat", "analisis": "Sumber: Batch 6 (Soal 37) (Soal 37). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-37"}, {"id": "G-38", "no": 38, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-38", "B-16"], "topik": "Batch 6 (Soal 38)", "pertanyaan": "Bagaimana penerapan \"nasionalisme dan persatuan kebangsaan\" yang tepat dalam pelaksanaan tugas ASN/PPPK?", "opsi": ["berkaitan dengan rasa kebangsaan dan komitmen menjaga persatuan bangsa", "berkaitan dengan rasa kebangsaan atau komitmen menjaga persatuan bangsa", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi"], "jawaban": "berkaitan dengan rasa kebangsaan dan komitmen menjaga persatuan bangsa", "status": "Tepat", "analisis": "Sumber: Batch 6 (Soal 38) (Soal 38). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-38, B-16"}, {"id": "G-39", "no": 39, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-39", "B-19"], "topik": "Batch 6 (Soal 39)", "pertanyaan": "Seorang ASN/PPPK menghadapi situasi kerja yang berkaitan dengan konsep yang dibahas dalam materi Wawasan Kebangsaan dan Nilai-Nilai Bela Negara. Tindakan yang paling tepat adalah ...", "opsi": ["mencerminkan semangat persatuan dalam keberagaman bangsa Indonesia", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "mencerminkan semangat persatuan dalam keberagaman bangsa Indonesia", "status": "Tepat", "analisis": "Sumber: Batch 6 (Soal 39) (Soal 39). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-39, B-19"}, {"id": "G-40", "no": 40, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-40"], "topik": "Batch 6 (Soal 40)", "pertanyaan": "Manakah pernyataan yang paling tepat mengenai konsep yang dibahas dalam materi Harmonis?", "opsi": ["merupakan panduan perilaku Harmonis", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "merupakan panduan perilaku Harmonis", "status": "Tepat", "analisis": "Sumber: Batch 6 (Soal 40) (Soal 40). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-40"}, {"id": "G-41", "no": 41, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-41"], "topik": "Batch 1 & 2 (Soal 41)", "pertanyaan": "Perbandingan yang paling tepat untuk menjelaskan konsep yang dibahas dalam materi Berorientasi Pelayanan adalah ...", "opsi": ["merupakan salah satu panduan perilaku Berorientasi Pelayanan", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "merupakan salah satu panduan perilaku Berorientasi Pelayanan", "status": "Tepat", "analisis": "Sumber: Batch 1 & 2 (Soal 41) (Soal 41). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-41"}, {"id": "G-42", "no": 42, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-42", "A-14", "B-18"], "topik": "Batch 1 & 2 (Soal 42)", "pertanyaan": "Suatu keputusan telah diambil dalam situasi yang berkaitan dengan \"loyalitas terhadap negara\". Bagaimana keputusan tersebut seharusnya dinilai berdasarkan materi?", "opsi": ["ditunjukkan dengan menjalankan tugas secara bertanggung jawab demi kepentingan bangsa dan negara", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "ditunjukkan dengan menjalankan tugas secara bertanggung jawab demi kepentingan organisasi dan unit kerja", "ditunjukkan dengan menjalankan tugas secara bertanggung jawab demi kepentingan bangsa atau negara"], "jawaban": "ditunjukkan dengan menjalankan tugas secara bertanggung jawab demi kepentingan bangsa dan negara", "status": "Tepat", "analisis": "Loyalitas ASN diwujudkan demi kepentingan \"bangsa dan negara\" secara kumulatif, bukan sekadar kepentingan internal organisasi/unit kerja.", "sumber": "LAN-42, A-14, B-18"}, {"id": "G-43", "no": 43, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-43"], "topik": "Batch 1 & 2 (Soal 43)", "pertanyaan": "Jika Anda menghadapi situasi yang berkaitan dengan konsep yang dibahas dalam materi Berorientasi Pelayanan, tindakan yang paling tepat dilakukan adalah ...", "opsi": ["merupakan salah satu panduan perilaku Berorientasi Pelayanan", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi"], "jawaban": "merupakan salah satu panduan perilaku Berorientasi Pelayanan", "status": "Tepat", "analisis": "Sumber: Batch 1 & 2 (Soal 43) (Soal 43). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-43"}, {"id": "G-44", "no": 44, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-44", "B-4"], "topik": "Batch 1 & 2 (Soal 44)", "pertanyaan": "Hubungan sebab-akibat yang paling tepat dalam konteks \"pelayanan prima\" adalah ...", "opsi": ["memberikan pelayanan publik yang profesional dan berkualitas", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "memberikan pelayanan publik yang profesional atau berkualitas"], "jawaban": "memberikan pelayanan publik yang profesional dan berkualitas", "status": "Tepat", "analisis": "Sumber: Batch 1 & 2 (Soal 44) (Soal 44). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-44, B-4"}, {"id": "G-45", "no": 45, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-45", "B-30"], "topik": "Batch 1 & 2 (Soal 45)", "pertanyaan": "Seorang ASN/PPPK menghadapi situasi kerja yang berkaitan dengan \"berpikir kreatif\". Tindakan yang paling tepat adalah ...", "opsi": ["cenderung mencari kemungkinan lain dan memperkaya pilihan solusi", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "cenderung mencari kemungkinan lain atau memperkaya pilihan solusi", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi"], "jawaban": "cenderung mencari kemungkinan lain dan memperkaya pilihan solusi", "status": "Tepat", "analisis": "Sumber: Batch 1 & 2 (Soal 45) (Soal 45). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-45, B-30"}, {"id": "G-46", "no": 46, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-46"], "topik": "Batch 1 & 2 (Soal 46)", "pertanyaan": "Manakah pernyataan yang paling tepat mengenai \"organisasi adaptif\"?", "opsi": ["organisasi yang mampu merespons perubahan lingkungan dengan menyesuaikan proses, struktur, dan cara kerja yang diperlukan", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "organisasi yang mampu merespons rutinitas lingkungan dengan menyesuaikan proses, struktur, dan cara kerja yang diperlukan", "organisasi yang mampu merespons perubahan lingkungan dengan menyesuaikan proses, struktur, atau cara kerja yang diperlukan"], "jawaban": "organisasi yang mampu merespons perubahan lingkungan dengan menyesuaikan proses, struktur, dan cara kerja yang diperlukan", "status": "Tepat", "analisis": "Sumber: Batch 1 & 2 (Soal 46) (Soal 46). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-46"}, {"id": "G-47", "no": 47, "paket": "Gabungan (LAN + Sesi II)", "sumber_list": ["LAN-47", "A-4", "B-3"], "topik": "Batch 1 & 2 (Soal 47)", "pertanyaan": "Suatu unit kerja menghadapi situasi yang berkaitan dengan \"keterkaitan modul bela negara\". Analisis yang paling tepat terhadap situasi tersebut adalah ...", "opsi": ["Wawasan Kebangsaan, Analisis Isu Kontemporer, dan Kesiapsiagaan Bela Negara dipelajari sebagai satu kesatuan untuk menunjukkan sikap perilaku bela negara", "Wawasan Kebangsaan, Analisis Isu Kontemporer, atau Kesiapsiagaan Bela Negara dipelajari sebagai satu kesatuan untuk menunjukkan sikap perilaku bela negara", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Wawasan Kebangsaan, Analisis Isu Kontemporer, dan Kesiapsiagaan Bela Negara dipelajari sebagai satu kesatuan dengan menunjukkan sikap perilaku bela negara", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "Wawasan Kebangsaan, Analisis Isu Kontemporer, dan Kesiapsiagaan Bela Negara dipelajari sebagai satu kesatuan untuk menunjukkan sikap perilaku bela negara", "status": "Tepat", "analisis": "Ketiga modul tersebut merupakan satu kesatuan utuh sehingga menggunakan konjungsi kumulatif \"dan\", bukan pilihan (\"atau\").", "sumber": "LAN-47, A-4, B-3"}, {"id": "G-48", "no": 48, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-48"], "topik": "Batch 1 & 2 (Soal 48)", "pertanyaan": "Jika Anda menghadapi situasi yang berkaitan dengan \"perkembangan teknologi\", tindakan yang paling tepat dilakukan adalah ...", "opsi": ["dapat memengaruhi seluruh aspek kehidupan termasuk kebutuhan penyesuaian pekerjaan ASN", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "perlu memengaruhi seluruh aspek kehidupan termasuk kebutuhan penyesuaian pekerjaan ASN"], "jawaban": "dapat memengaruhi seluruh aspek kehidupan termasuk kebutuhan penyesuaian pekerjaan ASN", "status": "Tepat", "analisis": "Sumber: Batch 1 & 2 (Soal 48) (Soal 48). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-48"}, {"id": "G-49", "no": 49, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-49"], "topik": "Batch 1 & 2 (Soal 49)", "pertanyaan": "Apakah pemahaman yang paling tepat mengenai \"kesadaran bela negara\"?", "opsi": ["kesadaran warga negara untuk mengaktualisasikan nilai-nilai bela negara dalam kehidupan sehari-hari", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "kesadaran warga negara dengan mengaktualisasikan nilai-nilai bela negara dalam kehidupan sehari-hari"], "jawaban": "kesadaran warga negara untuk mengaktualisasikan nilai-nilai bela negara dalam kehidupan sehari-hari", "status": "Tepat", "analisis": "Sumber: Batch 1 & 2 (Soal 49) (Soal 49). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-49"}, {"id": "G-50", "no": 50, "paket": "Bank Soal LAN (Evaluasi II)", "sumber_list": ["LAN-50"], "topik": "Batch 1 & 2 (Soal 50)", "pertanyaan": "Apakah pemahaman yang paling tepat mengenai \"dasar hukum bela negara\"?", "opsi": ["UUD NRI 1945 Pasal 27 ayat (3) dan Pasal 30 ayat (1)", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "UUD NRI 1945 Pasal 27 ayat (3) atau Pasal 30 ayat (1)"], "jawaban": "UUD NRI 1945 Pasal 27 ayat (3) dan Pasal 30 ayat (1)", "status": "Tepat", "analisis": "Sumber: Batch 1 & 2 (Soal 50) (Soal 50). Opsi pengecoh tersedia pada kartu.", "sumber": "LAN-50"}, {"id": "G-51", "no": 51, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-2"], "topik": "Membangun Tim", "pertanyaan": "Bagaimana penerapan \"membangun tim\" yang tepat dalam pelaksanaan tugas ASN/PPPK?", "opsi": ["Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "merupakan bagian dari kegiatan kesiapsiagaan bela negara"], "jawaban": "merupakan bagian dari kegiatan kesiapsiagaan bela negara (Terpilih di sistem)", "status": "Perlu Dicek", "analisis": "Seluruh opsi pada soal ini merupakan kalimat pengecoh generik/acak sistem. Jika mengacu pada centang hijau sistem, opsi yang terpilih adalah 'Menyesuaikan penerapan prinsip tersebut...'.", "sumber": "A-2"}, {"id": "G-52", "no": 52, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-3"], "topik": "Kompetensi", "pertanyaan": "Jika Anda menghadapi situasi yang berkaitan dengan \"kompetensi\", tindakan yang paling tepat dilakukan adalah ...", "opsi": ["Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "gabungan pengetahuan, keterampilan, dan sikap/perilaku yang diperlukan untuk melaksanakan tugas secara efektif", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi"], "jawaban": "gabungan pengetahuan, keterampilan, dan sikap/perilaku yang diperlukan untuk melaksanakan tugas secara efektif", "status": "Tepat", "analisis": "Definisi baku kompetensi mencakup tiga unsur kumulatif: pengetahuan (knowledge), keterampilan (skill), dan sikap/perilaku (attitude) untuk pelaksanaan tugas secara efektif.", "sumber": "A-3"}, {"id": "G-53", "no": 53, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-5"], "topik": "Kepentingan Publik", "pertanyaan": "Seorang ASN/PPPK menghadapi situasi kerja yang berkaitan dengan \"kepentingan publik\". Tindakan yang paling tepat adalah ...", "opsi": ["Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "diperlukan ASN agar pelayanan tidak sekadar memenuhi prosedur tetapi berorientasi pada kepentingan aparatur", "diperlukan ASN agar pelayanan tidak sekadar memenuhi prosedur tetapi berorientasi pada kepentingan masyarakat"], "jawaban": "diperlukan ASN agar pelayanan tidak sekadar memenuhi prosedur tetapi berorientasi pada kepentingan masyarakat", "status": "Tepat", "analisis": "Pelayanan ASN wajib berorientasi pada kepentingan masyarakat/publik, bukan kepentingan aparatur.", "sumber": "A-5"}, {"id": "G-54", "no": 54, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-6"], "topik": "Kolaboratif (Foto Buram)", "pertanyaan": "Jika Anda menghadapi situasi yang berkaitan dengan \"kolaboratif\"... (Catatan: teks pada gambar sangat buram)", "opsi": ["Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "membangun kerja sama yang sinergis antara berbagai pihak untuk menghasilkan nilai tambah bersama", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan"], "jawaban": "membangun kerja sama yang sinergis antara berbagai pihak untuk menghasilkan nilai tambah bersama", "status": "Tepat", "analisis": "Foto sangat buram sehingga teks tidak terbaca jelas secara utuh. Berdasarkan pola soal dan opsi centang hijau, inti jawabannya mengarah pada konsep nilai Kolaboratif (kerja sama sinergis untuk nilai tambah bersama).", "sumber": "A-6"}, {"id": "G-55", "no": 55, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-7"], "topik": "Akuntabilitas", "pertanyaan": "Apakah pemahaman yang paling tepat mengenai \"akuntabilitas\"?", "opsi": ["Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "kewajiban dengan mempertanggungjawabkan tindakan dan penggunaan sumber daya kepada pihak yang berwenang atau berkepentingan", "kewajiban untuk mempertanggungjawabkan tindakan dan penggunaan sumber daya kepada pihak yang berwenang atau berkepentingan"], "jawaban": "kewajiban untuk mempertanggungjawabkan tindakan dan penggunaan sumber daya kepada pihak yang berwenang atau berkepentingan", "status": "Tepat", "analisis": "Penggunaan preposisi tujuan \"untuk mempertanggungjawabkan\" tepat secara tata bahasa dan sesuai definisi baku akuntabilitas.", "sumber": "A-7"}, {"id": "G-56", "no": 56, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-8"], "topik": "Isu Kontemporer", "pertanyaan": "Hubungan sebab-akibat yang paling tepat dalam konteks \"isu kontemporer\" adalah ...", "opsi": ["Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "isu kritikal yang terjadi atau berpotensi terjadi dan dapat memengaruhi kehidupan berbangsa, birokrasi, atau pelaksanaan tugas", "isu kritikal yang terjadi atau berpotensi terjadi atau dapat memengaruhi kehidupan berbangsa, birokrasi, atau pelaksanaan tugas", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "isu kritikal yang terjadi atau berpotensi terjadi dan dapat memengaruhi kehidupan berbangsa, birokrasi, atau pelaksanaan tugas", "status": "Tepat", "analisis": "Definisi isu kontemporer menggabungkan sifat kejadian dan dampaknya menggunakan konjungsi kumulatif \"dan dapat memengaruhi\", bukan pilihan (\"atau\").", "sumber": "A-8"}, {"id": "G-57", "no": 57, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-9"], "topik": "Analisis Isu Kontemporer", "pertanyaan": "Jika Anda menghadapi situasi yang berkaitan dengan konsep yang dibahas dalam materi Analisis Isu Kontemporer, tindakan yang paling tepat dilakukan adalah ...", "opsi": ["Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "sesuatu yang tidak bisa dihindari dan menjadi bagian dari perjalanan peradaban manusia", "sesuatu yang tidak bisa dihindari atau menjadi bagian dari perjalanan peradaban manusia", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi"], "jawaban": "sesuatu yang tidak bisa dihindari dan menjadi bagian dari perjalanan peradaban manusia", "status": "Tepat", "analisis": "Perubahan strategis/isu kontemporer bersifat niscaya (\"tidak bisa dihindari dan menjadi bagian dari perjalanan peradaban manusia\"), menggunakan konjungsi \"dan\".", "sumber": "A-9"}, {"id": "G-58", "no": 58, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-10"], "topik": "Kolaboratif / Lintas Fungsi", "pertanyaan": "Dari pilihan berikut, manakah pernyataan yang paling tepat mengenai \"lintas fungsi\"?", "opsi": ["dapat membantu mengatasi persoalan yang lintas fungsi atau membutuhkan kontribusi beberapa pihak", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi"], "jawaban": "dapat membantu mengatasi persoalan yang lintas fungsi atau membutuhkan kontribusi beberapa pihak", "status": "Tepat", "analisis": "Pendekatan lintas fungsi dalam kolaborasi ASN bertujuan mengatasi persoalan kompleks yang membutuhkan kontribusi dari berbagai pihak/unit kerja.", "sumber": "A-10"}, {"id": "G-59", "no": 59, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-11"], "topik": "Analisis Isu Kontemporer", "pertanyaan": "Perbandingan yang paling tepat untuk menjelaskan konsep yang dibahas dalam materi Analisis Isu Kontemporer adalah ...", "opsi": ["Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "fenomena yang perlu dipahami PNS beserta dampak positif atau negatifnya dalam lingkungan yang semakin terbuka dan terhubung", "fenomena yang perlu dipahami PNS beserta dampak positif dan negatifnya dalam lingkungan yang semakin terbuka dan terhubung", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "fenomena yang perlu dipahami PNS beserta dampak positif dan negatifnya dalam lingkungan yang semakin terbuka dan terhubung", "status": "Tepat", "analisis": "PNS wajib memahami kedua sisi dampak sekaligus: \"dampak positif dan negatifnya\" (bukan salah satu saja/\"atau\").", "sumber": "A-11"}, {"id": "G-60", "no": 60, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-12"], "topik": "Adaptif / Mentalitas Kreatif & Adaptif", "pertanyaan": "Seorang ASN/PPPK menghadapi situasi kerja yang berkaitan dengan \"mentalitas kreatif dan adaptif\". Tindakan yang paling tepat adalah ...", "opsi": ["merupakan bagian dari mentalitas kreatif dan adaptif", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi"], "jawaban": "merupakan bagian dari mentalitas kreatif dan adaptif", "status": "Tepat", "analisis": "Merupakan sikap proaktif yang menjadi bagian integral dari mentalitas kreatif dan adaptif ASN tanpa harus menunggu arahan pimpinan.", "sumber": "A-12"}, {"id": "G-61", "no": 61, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-15"], "topik": "Loyalitas Pancasila, UUD 1945 & NKRI", "pertanyaan": "Hubungan sebab-akibat yang paling tepat dalam konteks \"loyalitas kepada Pancasila, UUD NRI 1945, NKRI, dan pemerintahan yang sah\" adalah ...", "opsi": ["merupakan bagian dari komitmen loyal ASN bersama dengan Pancasila, UUD NRI 1945, atau NKRI", "merupakan bagian dari komitmen loyal ASN bersama dengan Pancasila, UUD NRI 1945, dan NKRI", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "merupakan bagian dari komitmen loyal ASN bersama dengan Pancasila, UUD NRI 1945, dan NKRI", "status": "Tepat", "analisis": "Komitmen loyalitas ASN mencakup Pancasila, UUD NRI 1945, \"dan\" NKRI secara utuh sebagai satu kesatuan, bukan alternatif (\"atau\").", "sumber": "A-15"}, {"id": "G-62", "no": 62, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-16"], "topik": "Harmonis", "pertanyaan": "Bagaimana penerapan konsep yang dibahas dalam materi Harmonis yang tepat dalam pelaksanaan tugas ASN/PPPK?", "opsi": ["Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "menjadi pedoman penting dalam mewujudkan suasana harmonis dalam lingkungan kerja dan pelayanan", "menjadi pedoman penting dalam mewujudkan suasana harmonis dalam lingkungan kerja atau pelayanan", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi"], "jawaban": "menjadi pedoman penting dalam mewujudkan suasana harmonis dalam lingkungan kerja dan pelayanan", "status": "Tepat", "analisis": "Nilai Harmonis wajib diterapkan pada kedua ranah sekaligus: lingkungan kerja \"dan\" pelayanan publik, bukan salah satunya saja.", "sumber": "A-16"}, {"id": "G-63", "no": 63, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-17"], "topik": "Adaptif", "pertanyaan": "Bagaimana penerapan konsep yang dibahas dalam materi Adaptif yang tepat dalam pelaksanaan tugas ASN/PPPK?", "opsi": ["Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "menuntut ASN memahami dan menyesuaikan cara kerja agar tetap relevan", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi"], "jawaban": "menuntut ASN memahami dan menyesuaikan cara kerja agar tetap relevan", "status": "Tepat", "analisis": "Esensi nilai Adaptif adalah kemampuan ASN untuk memahami perubahan dan menyesuaikan cara kerja agar tetap relevan dalam menghadapi tantangan zaman.", "sumber": "A-17"}, {"id": "G-64", "no": 64, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-20"], "topik": "Berorientasi Pelayanan / Perbaikan Tiada Henti", "pertanyaan": "Perbandingan yang paling tepat untuk menjelaskan \"perbaikan tiada henti\" adalah ...", "opsi": ["menunjukkan komitmen untuk terus meningkatkan kualitas pelayanan", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "menunjukkan komitmen dengan terus meningkatkan kualitas pelayanan", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan"], "jawaban": "menunjukkan komitmen untuk terus meningkatkan kualitas pelayanan", "status": "Tepat", "analisis": "Penggunaan preposisi tujuan \"untuk terus meningkatkan\" tepat secara tata bahasa dan merupakan panduan perilaku utama Berorientasi Pelayanan (melakukan perbaikan tiada henti).", "sumber": "A-20"}, {"id": "G-65", "no": 65, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-21"], "topik": "Kolaboratif", "pertanyaan": "Perbandingan yang paling tepat untuk menjelaskan \"kolaborasi\" adalah ...", "opsi": ["diperlukan untuk menghasilkan nilai tambah bersama", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "diperlukan untuk menghasilkan penyelesaian tugas masing-masing pihak bersama", "diperlukan dengan menghasilkan nilai tambah bersama"], "jawaban": "diperlukan untuk menghasilkan nilai tambah bersama", "status": "Tepat", "analisis": "Inti nilai Kolaboratif dalam BerAKHLAK adalah membangun kerja sama yang sinergis \"untuk menghasilkan nilai tambah\" bersama, bukan sekadar menyelesaikan tugas masing-masing.", "sumber": "A-21"}, {"id": "G-66", "no": 66, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-22"], "topik": "Kewaspadaan Dini", "pertanyaan": "Seorang ASN/PPPK menghadapi situasi kerja yang berkaitan dengan \"kewaspadaan dini\". Tindakan yang paling tepat adalah ...", "opsi": ["Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "merupakan bagian kegiatan kesiapsiagaan bela negara yang mendukung kemampuan menghadapi potensi situasi yang beragam"], "jawaban": "merupakan bagian kegiatan kesiapsiagaan bela negara yang mendukung kemampuan menghadapi potensi situasi yang beragam", "status": "Tepat", "analisis": "Kewaspadaan dini merupakan bagian dari kesiapsiagaan bela negara untuk mengantisipasi dan menghadapi berbagai potensi situasi/ancaman secara proaktif.", "sumber": "A-22"}, {"id": "G-67", "no": 67, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-23"], "topik": "Tujuan Nasional UUD 1945", "pertanyaan": "Apakah pemahaman yang paling tepat mengenai \"tujuan nasional dalam Pembukaan UUD NRI 1945\"?", "opsi": ["melindungi segenap bangsa dan seluruh tumpah darah Indonesia, memajukan kesejahteraan umum, mencerdaskan kehidupan bangsa, serta ikut melaksanakan ketertiban dunia", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "melindungi segenap bangsa dan seluruh tumpah darah Indonesia, memajukan kesejahteraan umum, mencerdaskan kehidupan bangsa, terutama ikut melaksanakan ketertiban dunia", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "melindungi segenap bangsa dan seluruh tumpah darah Indonesia, memajukan kesejahteraan umum, mencerdaskan kehidupan bangsa, serta ikut melaksanakan ketertiban dunia", "status": "Tepat", "analisis": "Sesuai teks baku Pembukaan UUD NRI 1945 alinea ke-4 yang menggunakan kata hubung \"serta\" (setara), bukan \"terutama\".", "sumber": "A-23"}, {"id": "G-68", "no": 68, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-24"], "topik": "Loyal / Rahasia Jabatan & Negara", "pertanyaan": "Dari pilihan berikut, manakah pernyataan yang paling tepat mengenai \"rahasia jabatan dan negara\"?", "opsi": ["merupakan perilaku loyal yang penting dengan melindungi informasi yang memang berkedudukan sebagai rahasia", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "merupakan perilaku loyal yang penting untuk melindungi informasi yang memang berkedudukan sebagai rahasia"], "jawaban": "merupakan perilaku loyal yang penting untuk melindungi informasi yang memang berkedudukan sebagai rahasia", "status": "Tepat", "analisis": "Penggunaan preposisi tujuan \"untuk melindungi\" tepat secara tata bahasa dan sesuai panduan perilaku nilai Loyal (menjaga rahasia jabatan dan negara).", "sumber": "A-24"}, {"id": "G-69", "no": 69, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-25"], "topik": "Adaptif / Learn, Unlearn, Relearn", "pertanyaan": "Hubungan sebab-akibat yang paling tepat dalam konteks \"learn, unlearn, relearn\" adalah ...", "opsi": ["Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "menunjukkan kemampuan belajar hal baru, meninggalkan pengetahuan atau cara yang tidak lagi relevan, dan mempelajari kembali yang diperlukan", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi"], "jawaban": "menunjukkan kemampuan belajar hal baru, meninggalkan pengetahuan atau cara yang tidak lagi relevan, dan mempelajari kembali yang diperlukan", "status": "Tepat", "analisis": "Definisi utuh siklus adaptasi belajar: learn (belajar hal baru), unlearn (meninggalkan cara lama yang tidak relevan), dan relearn (mempelajari kembali yang dibutuhkan).", "sumber": "A-25"}, {"id": "G-70", "no": 70, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-26"], "topik": "Wawasan Kebangsaan & Bela Negara", "pertanyaan": "Seorang ASN/PPPK menghadapi situasi kerja yang berkaitan dengan konsep yang dibahas dalam materi Wawasan Kebangsaan dan Nilai-Nilai Bela Negara. Tindakan yang paling tepat adalah ...", "opsi": ["menjadi salah satu landasan kehidupan berbangsa dan bernegara yang harus dijunjung ASN", "menjadi salah satu landasan kehidupan berbangsa atau bernegara yang harus dijunjung ASN", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi"], "jawaban": "menjadi salah satu landasan kehidupan berbangsa dan bernegara yang harus dijunjung ASN", "status": "Tepat", "analisis": "Menggunakan konjungsi kumulatif \"dan\" (kehidupan berbangsa dan bernegara merupakan satu kesatuan utuh yang wajib dijunjung ASN).", "sumber": "A-26"}, {"id": "G-71", "no": 71, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-27"], "topik": "Harmonis / Lingkungan Kerja Kondusif", "pertanyaan": "Manakah pernyataan yang paling tepat mengenai \"lingkungan kerja kondusif\"?", "opsi": ["Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "dibangun melalui hubungan kerja yang saling menghargai atau mendukung", "dibangun melalui hubungan kerja yang saling menghargai dan mendukung", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi"], "jawaban": "dibangun melalui hubungan kerja yang saling menghargai dan mendukung", "status": "Tepat", "analisis": "Lingkungan kerja yang kondusif menuntut kedua sikap secara bersamaan: saling menghargai \"dan\" mendukung, bukan salah satu saja (\"atau\").", "sumber": "A-27"}, {"id": "G-72", "no": 72, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-28"], "topik": "Kompeten / Pengembangan Kompetensi", "pertanyaan": "Perbandingan yang paling tepat untuk menjelaskan \"pengembangan kompetensi\" adalah ...", "opsi": ["Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "diperlukan agar ASN mampu menjawab tantangan yang selalu berubah", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi"], "jawaban": "diperlukan agar ASN mampu menjawab tantangan yang selalu berubah", "status": "Tepat", "analisis": "Pengembangan kompetensi wajib dilakukan secara berkelanjutan (panduan perilaku Kompeten: meningkatkan kompetensi diri untuk menjawab tantangan yang selalu berubah).", "sumber": "A-28"}, {"id": "G-73", "no": 73, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-29"], "topik": "Sinergi Lintas Kepentingan (Foto Buram)", "pertanyaan": "Suatu keputusan telah diambil dalam situasi yang berkaitan dengan \"sinergi lintas kepentingan\". Bagaimana keputusan tersebut seharusnya dinilai berdasarkan materi? (Catatan: teks pada gambar cukup buram)", "opsi": ["Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "kerja sama yang menyelaraskan perbedaan peran atau pemanfaatan sumber daya untuk tujuan bersama", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "kerja sama yang menyelaraskan perbedaan peran dan pemanfaatan sumber daya untuk tujuan bersama"], "jawaban": "kerja sama yang menyelaraskan perbedaan peran dan pemanfaatan sumber daya untuk tujuan bersama", "status": "Tepat", "analisis": "Menggunakan konjungsi \"dan\" untuk menyatukan penyelarasan perbedaan peran dan pemanfaatan sumber daya demi tujuan bersama (terbaca samar pada gambar buram).", "sumber": "A-29"}, {"id": "G-74", "no": 74, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-30"], "topik": "Transparansi Pelayanan", "pertanyaan": "Hubungan sebab-akibat yang paling tepat dalam konteks \"transparansi pelayanan\" adalah ...", "opsi": ["penting untuk meningkatkan kepercayaan publik karena dapat menimbulkan kepuasan pihak yang dilayani", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "penting untuk meningkatkan kepercayaan publik karena perlu menimbulkan kepuasan pihak yang dilayani"], "jawaban": "penting untuk meningkatkan kepercayaan publik karena dapat menimbulkan kepuasan pihak yang dilayani", "status": "Tepat", "analisis": "Transparansi pelayanan berdampak langsung pada kepercayaan publik karena \"dapat menimbulkan kepuasan\" pihak yang dilayani.", "sumber": "A-30"}, {"id": "G-75", "no": 75, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-31"], "topik": "Kolaboratif / Menggerakkan Sumber Daya", "pertanyaan": "Hubungan sebab-akibat yang paling tepat dalam konteks \"menggerakkan sumber daya\" adalah ...", "opsi": ["Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "dilakukan dengan memanfaatkan berbagai sumber daya dengan tujuan bersama", "dilakukan dengan memanfaatkan berbagai sumber daya untuk tujuan bersama"], "jawaban": "dilakukan dengan memanfaatkan berbagai sumber daya untuk tujuan bersama", "status": "Tepat", "analisis": "Penggunaan kata depan tujuan \"untuk tujuan bersama\" tepat secara tata bahasa dan sesuai panduan perilaku nilai Kolaboratif.", "sumber": "A-31"}, {"id": "G-76", "no": 76, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-32"], "topik": "Akuntabel / Transparansi", "pertanyaan": "Manakah pernyataan yang paling tepat mengenai \"transparansi\"?", "opsi": ["Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "keterbukaan informasi yang relevan sehingga proses dan keputusan dapat diketahui serta dipertanggungjawabkan", "keterbukaan informasi yang relevan sehingga proses atau keputusan dapat diketahui serta dipertanggungjawabkan", "keterbukaan informasi yang relevan sehingga proses dan keputusan perlu diketahui serta dipertanggungjawabkan"], "jawaban": "keterbukaan informasi yang relevan sehingga proses dan keputusan dapat diketahui serta dipertanggungjawabkan", "status": "Tepat", "analisis": "Transparansi menuntut keterbukaan informasi yang mencakup kedua aspek sekaligus (\"proses dan keputusan\") sehingga \"dapat diketahui serta dipertanggungjawabkan\".", "sumber": "A-32"}, {"id": "G-77", "no": 77, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-33"], "topik": "Bela Negara / Nasionalisme", "pertanyaan": "Apakah pemahaman yang paling tepat mengenai \"kesadaran dan kesiapsiagaan bela negara\"?", "opsi": ["Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "kebulatan sikap, tekad, dan perilaku warga negara yang dilakukan secara ikhlas dan sadar untuk menjaga kelangsungan hidup berbangsa dan bernegara", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "kebulatan sikap, tekad, atau perilaku warga negara yang dilakukan secara ikhlas dan sadar untuk menjaga kelangsungan hidup berbangsa dan bernegara"], "jawaban": "kebulatan sikap, tekad, dan perilaku warga negara yang dilakukan secara ikhlas dan sadar untuk menjaga kelangsungan hidup berbangsa dan bernegara", "status": "Tepat", "analisis": "Definisi baku kesadaran dan kesiapsiagaan bela negara mencakup kesatuan utuh dari \"sikap, tekad, dan perilaku\" secara kumulatif, bukan pilihan (\"atau\").", "sumber": "A-33"}, {"id": "G-78", "no": 78, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-34"], "topik": "Akuntabel / Konflik Kepentingan", "pertanyaan": "Bagaimana penerapan \"konflik kepentingan\" yang tepat dalam pelaksanaan tugas ASN/PPPK?", "opsi": ["Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "situasi ketika kepentingan pribadi dapat memengaruhi objektivitas dalam menjalankan tugas", "situasi ketika kepentingan pribadi perlu memengaruhi objektivitas dalam menjalankan tugas"], "jawaban": "situasi ketika kepentingan pribadi dapat memengaruhi objektivitas dalam menjalankan tugas", "status": "Tepat", "analisis": "Konflik kepentingan adalah kondisi di mana kepentingan pribadi \"dapat memengaruhi\" (berpotensi mengganggu) objektivitas ASN dalam menjalankan tugas.", "sumber": "A-34"}, {"id": "G-79", "no": 79, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-35"], "topik": "Berorientasi Pelayanan", "pertanyaan": "Dari pilihan berikut, manakah pernyataan yang paling tepat mengenai \"pelayanan prima\"?", "opsi": ["memberikan pelayanan publik yang profesional dan berkualitas", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "memberikan pelayanan internal yang profesional dan berkualitas", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan"], "jawaban": "memberikan pelayanan publik yang profesional dan berkualitas", "status": "Tepat", "analisis": "Pelayanan prima ASN berfokus pada pemenuhan kebutuhan masyarakat melalui \"pelayanan publik\" yang profesional dan berkualitas, bukan hanya internal.", "sumber": "A-35"}, {"id": "G-80", "no": 80, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-36"], "topik": "Komitmen Mutu", "pertanyaan": "Manakah pernyataan yang paling tepat mengenai \"komitmen mutu\"?", "opsi": ["mendorong organisasi dengan terus menjaga dan meningkatkan kualitas dalam menghadapi perubahan", "mendorong organisasi untuk terus menjaga dan meningkatkan kualitas dalam menghadapi perubahan", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "mendorong organisasi untuk terus menjaga atau meningkatkan kualitas dalam menghadapi perubahan"], "jawaban": "mendorong organisasi untuk terus menjaga dan meningkatkan kualitas dalam menghadapi perubahan", "status": "Tepat", "analisis": "Frasa yang tepat secara tata bahasa dan substansi adalah \"mendorong organisasi untuk terus menjaga dan meningkatkan kualitas\" (keduanya dilakukan bersamaan).", "sumber": "A-36"}, {"id": "G-81", "no": 81, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-38"], "topik": "Loyal", "pertanyaan": "Jika Anda menghadapi situasi yang berkaitan dengan \"loyalitas kepada Pancasila, UUD NRI 1945, NKRI, dan pemerintahan yang sah\", tindakan yang paling tepat dilakukan adalah ...", "opsi": ["Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "memegang teguh Pancasila, UUD NRI 1945, setia kepada NKRI serta pemerintahan yang sah", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi"], "jawaban": "memegang teguh Pancasila, UUD NRI 1945, setia kepada NKRI serta pemerintahan yang sah", "status": "Tepat", "analisis": "Panduan perilaku utama nilai Loyal dalam Core Values ASN BerAKHLAK, bersifat mutlak tanpa syarat kompromi terhadap kepentingan internal.", "sumber": "A-38"}, {"id": "G-82", "no": 82, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-40"], "topik": "Anti Korupsi / Integritas", "pertanyaan": "Dari pilihan berikut, manakah pernyataan yang paling tepat mengenai \"korupsi\"?", "opsi": ["Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "perilaku yang perlu dipahami dan diwaspadai karena dapat merusak integritas serta kinerja pemerintahan", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan"], "jawaban": "perilaku yang perlu dipahami dan diwaspadai karena dapat merusak integritas serta kinerja pemerintahan", "status": "Tepat", "analisis": "Korupsi adalah perilaku menyimpang yang harus dipahami dan diwaspadai karena secara langsung merusak integritas serta kinerja pemerintahan.", "sumber": "A-40"}, {"id": "G-83", "no": 83, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-41"], "topik": "Adaptif", "pertanyaan": "Apakah pemahaman yang paling tepat mengenai \"cepat menyesuaikan diri menghadapi perubahan\"?", "opsi": ["Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "cepat menyesuaikan diri menghadapi perubahan"], "jawaban": "cepat menyesuaikan diri menghadapi perubahan", "status": "Tepat", "analisis": "Panduan perilaku utama nilai Adaptif dalam Core Values ASN BerAKHLAK yang dilakukan secara proaktif tanpa harus menunggu arahan pimpinan.", "sumber": "A-41"}, {"id": "G-84", "no": 84, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-42"], "topik": "Nasionalisme & Persatuan", "pertanyaan": "Seorang ASN/PPPK menghadapi situasi kerja yang berkaitan dengan \"nasionalisme dan persatuan kebangsaan\". Tindakan yang paling tepat adalah ...", "opsi": ["Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "berkaitan dengan rasa kebangsaan dan komitmen menjaga persatuan bangsa", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi"], "jawaban": "berkaitan dengan rasa kebangsaan dan komitmen menjaga persatuan bangsa", "status": "Tepat", "analisis": "Nasionalisme dan persatuan kebangsaan berlandaskan pada rasa kebangsaan dan komitmen penuh menjaga persatuan bangsa.", "sumber": "A-42"}, {"id": "G-85", "no": 85, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-44"], "topik": "Tujuan Nasional UUD 1945", "pertanyaan": "Bagaimana penerapan \"tujuan nasional dalam Pembukaan UUD NRI 1945\" yang tepat dalam pelaksanaan tugas ASN/PPPK?", "opsi": ["salah satu sistem nasional yang digunakan untuk mencapai kepentingan dan tujuan nasional", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan", "salah satu sistem nasional yang digunakan untuk mencapai kepentingan atau tujuan nasional", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "salah satu sistem nasional yang digunakan untuk mencapai kepentingan dan tujuan nasional", "status": "Tepat", "analisis": "Menggunakan konjungsi kumulatif \"dan\" karena kedua hal (kepentingan dan tujuan nasional) harus dicapai secara bersamaan.", "sumber": "A-44"}, {"id": "G-86", "no": 86, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-45"], "topik": "Peran ASN dalam Persatuan", "pertanyaan": "Manakah pernyataan yang paling tepat mengenai \"peran ASN dalam persatuan\"?", "opsi": ["menjadi perekat dan pemersatu bangsa melalui pelaksanaan tugas secara profesional dan berlandaskan Pancasila serta ketentuan internal organisasi", "menjadi perekat atau pemersatu bangsa melalui pelaksanaan tugas secara profesional dan berlandaskan Pancasila serta UUD 1945", "menjadi perekat dan pemersatu bangsa melalui pelaksanaan tugas secara profesional dan berlandaskan Pancasila serta UUD 1945", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi"], "jawaban": "menjadi perekat dan pemersatu bangsa melalui pelaksanaan tugas secara profesional dan berlandaskan Pancasila serta UUD 1945", "status": "Tepat", "analisis": "ASN berperan sebagai perekat \"dan\" pemersatu bangsa berlandaskan Pancasila serta UUD 1945.", "sumber": "A-45"}, {"id": "G-87", "no": 87, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-46"], "topik": "Rencana Aksi Bela Negara", "pertanyaan": "Manakah pernyataan yang paling tepat mengenai \"rencana aksi bela negara\"?", "opsi": ["Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "program yang disusun untuk mengaktualisasikan nilai dan kesiapsiagaan bela negara dalam tindakan", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "program yang disusun untuk mengaktualisasikan nilai atau kesiapsiagaan bela negara dalam tindakan"], "jawaban": "program yang disusun untuk mengaktualisasikan nilai dan kesiapsiagaan bela negara dalam tindakan", "status": "Tepat", "analisis": "Rencana aksi bela negara mengaktualisasikan \"nilai dan kesiapsiagaan\" secara bersamaan dalam bentuk tindakan nyata.", "sumber": "A-46"}, {"id": "G-88", "no": 88, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-47"], "topik": "Sikap ASN dalam Keberagaman", "pertanyaan": "Apakah pemahaman yang paling tepat mengenai \"sikap ASN dalam keberagaman\"?", "opsi": ["merupakan kondisi yang perlu dikelola dengan sikap menghargai perbedaan untuk menjaga persatuan", "Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "Menyesuaikan penerapan prinsip tersebut dengan kebutuhan unit kerja selama tujuan tugas tercapai"], "jawaban": "merupakan kondisi yang perlu dikelola dengan sikap menghargai perbedaan untuk menjaga persatuan", "status": "Tepat", "analisis": "Keberagaman adalah realitas yang harus dikelola dengan sikap menghargai perbedaan (Harmonis) demi menjaga persatuan bangsa.", "sumber": "A-47"}, {"id": "G-89", "no": 89, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-48"], "topik": "Pelayanan Publik", "pertanyaan": "Jika Anda menghadapi situasi yang berkaitan dengan \"pelayanan publik\", tindakan yang paling tepat dilakukan adalah ...", "opsi": ["Mengutamakan pencapaian target dengan menyesuaikan prinsip tersebut pada kondisi organisasi", "kegiatan atau rangkaian kegiatan dengan memenuhi kebutuhan pelayanan sesuai peraturan perundang-undangan bagi warga negara dan penduduk", "kegiatan atau rangkaian kegiatan untuk memenuhi kebutuhan pelayanan sesuai kebijakan internal unit kerja bagi warga negara dan penduduk", "kegiatan atau rangkaian kegiatan untuk memenuhi kebutuhan pelayanan sesuai peraturan perundang-undangan bagi warga negara dan penduduk"], "jawaban": "kegiatan atau rangkaian kegiatan untuk memenuhi kebutuhan pelayanan sesuai peraturan perundang-undangan bagi warga negara dan penduduk", "status": "Tepat", "analisis": "Definisi baku UU Pelayanan Publik: rangkaian kegiatan \"untuk memenuhi kebutuhan pelayanan sesuai peraturan perundang-undangan\".", "sumber": "A-48"}, {"id": "G-90", "no": 90, "paket": "Evaluasi II (Utama)", "sumber_list": ["A-49"], "topik": "Integritas Pelayanan", "pertanyaan": "Perbandingan yang paling tepat untuk menjelaskan \"integritas pelayanan\" adalah ...", "opsi": ["ditunjukkan antara lain melalui keloyal kepada pimpinanan, keadilan, tidak korupsi, transparansi, dan akuntabilitas", "Menerapkan prinsip tersebut secara konsisten, tetapi dengan memprioritaskan kepentingan internal organisasi", "ditunjukkan antara lain melalui kejujuran, keadilan, tidak korupsi, transparansi, dan akuntabilitas", "Menerapkan prinsip tersebut terutama setelah memperoleh arahan dari pimpinan"], "jawaban": "ditunjukkan antara lain melalui kejujuran, keadilan, tidak korupsi, transparansi, dan akuntabilitas", "status": "Tepat", "analisis": "Integritas pelayanan dicerminkan oleh \"kejujuran\", keadilan, tidak korupsi, transparansi, dan akuntabilitas.", "sumber": "A-49"}, {"id": "G-91", "no": 91, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-1"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "konteks materi Adaptif / perubahan lingkungan strategis]", "opsi": [], "jawaban": "perlu direspons dengan kemampuan adaptasi, inovasi, dan penyesuaian cara kerja", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-1"}, {"id": "G-92", "no": 92, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-2"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Manakah pernyataan yang paling tepat mengenai “bertindak proaktif”?", "opsi": [], "jawaban": "berarti mengambil inisiatif yang relevan untuk menghadapi persoalan atau perubahan tanpa selalu menunggu perintah", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-2"}, {"id": "G-93", "no": 93, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-7"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Perbandingan yang paling tepat untuk menjelaskan “berpikir kritis” adalah ...", "opsi": [], "jawaban": "menganalisis persoalan secara objektif dan matang untuk merumuskan alternatif pemecahan masalah", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-7"}, {"id": "G-94", "no": 94, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-11"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Perbandingan yang paling tepat untuk menjelaskan “fungsi ASN” adalah ...", "opsi": [], "jawaban": "sebagai pelaksana kebijakan publik, pelayan publik, serta perekat dan pemersatu bangsa", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-11"}, {"id": "G-95", "no": 95, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-12"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Manakah pernyataan yang paling tepat mengenai “membangun tim”?", "opsi": [], "jawaban": "merupakan salah satu pokok kegiatan kesiapsiagaan bela negara dalam modul", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-12"}, {"id": "G-96", "no": 96, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-15"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Seorang ASN/PPPK menghadapi situasi kerja yang berkaitan dengan “pertanggungjawaban kinerja”. Tindakan yang paling tepat adalah ...", "opsi": [], "jawaban": "menuntut pegawai dapat menjelaskan proses dan hasil pekerjaan serta dasar tindakan yang diambil", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-15"}, {"id": "G-97", "no": 97, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-17"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Jika Anda menghadapi situasi yang berkaitan dengan “learn, unlearn, relearn”, tindakan yang paling tepat dilakukan adalah ...", "opsi": [], "jawaban": "menunjukkan kemampuan belajar hal baru, meninggalkan pengetahuan atau cara yang tidak lagi relevan, dan mempelajari kembali yang diperlukan", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-17"}, {"id": "G-98", "no": 98, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-20"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Jika Anda menghadapi situasi yang berkaitan dengan “isu kontemporer”, tindakan yang paling tepat dilakukan adalah ...", "opsi": [], "jawaban": "isu kritikal yang terjadi atau berpotensi terjadi dan dapat memengaruhi kehidupan berbangsa, birokrasi, atau pelaksanaan tugas", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-20"}, {"id": "G-99", "no": 99, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-22"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Jika Anda menghadapi situasi yang berkaitan dengan “loyalitas kepada Pancasila, UUD NRI 1945, NKRI, dan pemerintahan yang sah”, tindakan yang paling tepat dilakukan adalah ...", "opsi": [], "jawaban": "merupakan bagian dari komitmen loyal ASN bersama dengan Pancasila, UUD NRI 1945, dan NKRI", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-22"}, {"id": "G-100", "no": 100, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-23"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Apakah pemahaman yang paling tepat mengenai “tujuan nasional dalam Pembukaan UUD NRI 1945”?", "opsi": [], "jawaban": "salah satu sistem nasional yang digunakan untuk mencapai kepentingan dan tujuan nasional", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-23"}, {"id": "G-101", "no": 101, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-24"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Manakah pernyataan yang paling tepat mengenai konsep yang dibahas dalam materi Wawasan Kebangsaan dan Nilai-Nilai Bela Negara?", "opsi": [], "jawaban": "menunjukkan pentingnya mengutamakan kepentingan bersama di atas kepentingan kelompok atau golongan", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-24"}, {"id": "G-102", "no": 102, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-31"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Manakah pernyataan yang paling tepat mengenai “sikap ASN dalam keberagaman”?", "opsi": [], "jawaban": "menghargai perbedaan dan tetap menjaga persatuan dalam menjalankan tugas", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-31"}, {"id": "G-103", "no": 103, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-32"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Apakah pemahaman yang paling tepat mengenai konsep yang dibahas dalam materi Harmonis?", "opsi": [], "jawaban": "menjadi pedoman penting dalam mewujudkan suasana harmonis dalam lingkungan kerja dan pelayanan", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-32"}, {"id": "G-104", "no": 104, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-34"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Apakah pemahaman yang paling tepat mengenai “membangun tim”?", "opsi": [], "jawaban": "merupakan bagian dari kegiatan kesiapsiagaan bela negara", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-34"}, {"id": "G-105", "no": 105, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-36"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Apakah pemahaman yang paling tepat mengenai konsep yang dibahas dalam materi Adaptif?", "opsi": [], "jawaban": "menuntut ASN memahami dan menyesuaikan cara kerja agar tetap relevan", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-36"}, {"id": "G-106", "no": 106, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-37"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Manakah pernyataan yang paling tepat mengenai “tingkatan akuntabilitas”?", "opsi": [], "jawaban": "dapat mencakup akuntabilitas personal, individu, kelompok, organisasi, dan stakeholder sesuai konteks yang dibahas dalam modul", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-37"}, {"id": "G-107", "no": 107, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-45"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Perbandingan yang paling tepat untuk menjelaskan “kepentingan publik” adalah ...", "opsi": [], "jawaban": "loyalitas tidak berarti mengabaikan aturan, tetapi melaksanakan tugas sesuai ketentuan dan kepentingan publik", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-45"}, {"id": "G-108", "no": 108, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-46"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Perbandingan yang paling tepat untuk menjelaskan “melaksanakan tugas dengan kualitas terbaik” adalah ...", "opsi": [], "jawaban": "merupakan salah satu panduan perilaku nilai Kompeten", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-46"}, {"id": "G-109", "no": 109, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-48"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Apakah pemahaman yang paling tepat mengenai “konflik kepentingan”?", "opsi": [], "jawaban": "situasi ketika kepentingan pribadi dapat memengaruhi objektivitas dalam menjalankan tugas", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-48"}, {"id": "G-110", "no": 110, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-49"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Perbandingan yang paling tepat untuk menjelaskan konsep yang dibahas dalam materi Kolaboratif adalah ...", "opsi": [], "jawaban": "hasil kolaborasi yang muncul dari penggabungan kontribusi dan sumber daya berbagai pihak", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-49"}, {"id": "G-111", "no": 111, "paket": "Paket Gabungan Sesi II", "sumber_list": ["B-50"], "topik": "Paket Gabungan Sesi II", "pertanyaan": "Jika Anda menghadapi situasi yang berkaitan dengan “transparansi pelayanan”, tindakan yang paling tepat dilakukan adalah ...", "opsi": [], "jawaban": "penting untuk meningkatkan kepercayaan publik karena dapat menimbulkan kepuasan pihak yang dilayani", "status": "Tepat", "analisis": "Butir soal dari PAKET GABUNGAN SOAL SESI II (bank soal orientasi PPPK).", "sumber": "B-50"}];
+
+    const soalContainer = document.getElementById("soalContainer");
+    const searchInput = document.getElementById("searchInput");
+    const toggleAllBtn = document.getElementById("toggleAllBtn");
+    const toggleAnalisisAllBtn = document.getElementById("toggleAnalisisAllBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const emptyState = document.getElementById("emptyState");
+
+    // Elemen kontrol Audio & Pencarian Suara
+    const voiceSearchBtn = document.getElementById("voiceSearchBtn");
+    const readAllBtn = document.getElementById("readAllBtn");
+    const pauseResumeBtn = document.getElementById("pauseResumeBtn");
+    const stopAudioBtn = document.getElementById("stopAudioBtn");
+    const speedSelect = document.getElementById("speedSelect");
+    const audioStatusText = document.getElementById("audioStatusText");
+
+    let semuaTerbuka = false;
+    let semuaAnalisisTerbuka = false;
+    let paketAktif = "all";
+    let currentFiltered = dataSoal.slice();
+
+    // State Text-to-Speech (TTS)
+    const ttsSupported = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+    let isReadingAll = false;
+    let isPaused = false;
+    let currentSpeakingId = null;
+    let readingQueue = [];
+    let readingIndex = 0;
+
+    // State Speech Recognition
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setAudioStatus(text) {
+      audioStatusText.innerHTML = text;
+    }
+
+    function isCorrectOpt(opt, jawaban) {
+      const o = String(opt || "").trim().toLowerCase();
+      const j = String(jawaban || "").replace(/\s*\(terpilih di sistem\)\s*/i, "").trim().toLowerCase();
+      return o && j && o === j;
+    }
+
+    // Membangun teks lengkap untuk dibacakan oleh SpeechSynthesis
+    function buildSpeechText(item) {
+      let parts = [`Soal nomor ${item.no}.`, item.pertanyaan];
+      if (Array.isArray(item.opsi) && item.opsi.length > 0) {
+        parts.push("Pilihan jawaban:");
+        item.opsi.forEach((opt, idx) => {
+          const label = ["A", "B", "C", "D", "E", "F"][idx] || (idx + 1);
+          parts.push(`${label}, ${opt}.`);
+        });
+      }
+      parts.push(`Jawaban: ${item.jawaban}.`);
+      return parts.join(" ");
+    }
+
+    function clearSpeakingHighlight() {
+      document.querySelectorAll(".soal-card.is-speaking").forEach((el) => {
+        el.classList.remove("is-speaking");
+      });
+      document.querySelectorAll(".btn-read-card.active").forEach((btn) => {
+        btn.classList.remove("active");
+        btn.textContent = "🔊 Baca";
+      });
+    }
+
+    function highlightAndScrollToCard(id) {
+      clearSpeakingHighlight();
+      const card = document.querySelector(`.soal-card[data-id="${id}"]`);
+      if (card) {
+        card.classList.add("is-speaking");
+        const btn = card.querySelector(".btn-read-card");
+        if (btn) {
+          btn.classList.add("active");
+          btn.textContent = "🔊 Sedang Dibaca";
+        }
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function updateAudioButtons() {
+      const active = isReadingAll || currentSpeakingId !== null;
+      pauseResumeBtn.disabled = !active;
+      stopAudioBtn.disabled = !active;
+      pauseResumeBtn.textContent = isPaused ? "▶️ Lanjutkan" : "⏸️ Jeda";
+      readAllBtn.textContent = isReadingAll ? "⏹️ Hentikan Baca Semua" : "🔊 Bacakan Semua";
+    }
+
+    function stopSpeech() {
+      isReadingAll = false;
+      isPaused = false;
+      currentSpeakingId = null;
+      readingQueue = [];
+      readingIndex = 0;
+      if (ttsSupported) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      clearSpeakingHighlight();
+      updateAudioButtons();
+    }
+
+    function speakItem(item, onFinished) {
+      if (!ttsSupported) {
+        setAudioStatus("⚠️ Browser Anda tidak mendukung fitur pembacaan suara (Text-to-Speech).");
+        return;
+      }
+
+      currentSpeakingId = item.id;
+      isPaused = false;
+      highlightAndScrollToCard(item.id);
+      updateAudioButtons();
+
+      const textToRead = buildSpeechText(item);
+      setAudioStatus(`🔊 Membaca <strong>Soal No. ${item.no}</strong>: ${escapeHtml(item.pertanyaan)}`);
+
+      const utterance = new SpeechSynthesisUtterance(textToRead);
+      utterance.lang = "id-ID";
+      utterance.rate = parseFloat(speedSelect.value) || 1;
+
+      utterance.onend = () => {
+        if (currentSpeakingId === item.id) {
+          if (typeof onFinished === "function") {
+            onFinished();
+          } else {
+            currentSpeakingId = null;
+            clearSpeakingHighlight();
+            updateAudioButtons();
+            setAudioStatus(`✅ Selesai membacakan <strong>Soal No. ${item.no}</strong>.`);
+          }
+        }
+      };
+
+      utterance.onerror = () => {
+        if (currentSpeakingId === item.id) {
+          currentSpeakingId = null;
+          isReadingAll = false;
+          clearSpeakingHighlight();
+          updateAudioButtons();
+          setAudioStatus("⚠️ Terjadi kendala saat membacakan soal.");
+        }
+      };
+
+      try {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        setAudioStatus("⚠️ Gagal memulai pembacaan audio di browser ini.");
+      }
+    }
+
+    function playNextInQueue() {
+      if (!isReadingAll) return;
+      if (readingIndex >= readingQueue.length) {
+        stopSpeech();
+        setAudioStatus("✅ Selesai membacakan seluruh soal yang sedang tampil.");
+        return;
+      }
+      const item = readingQueue[readingIndex];
+      readingIndex += 1;
+      speakItem(item, () => {
+        if (isReadingAll) {
+          setTimeout(playNextInQueue, 350);
+        }
+      });
+    }
+
+    function toggleReadAll() {
+      if (!ttsSupported) {
+        setAudioStatus("⚠️ Browser Anda tidak mendukung fitur Text-to-Speech.");
+        return;
+      }
+      if (isReadingAll) {
+        stopSpeech();
+        setAudioStatus("⏹️ Pembacaan audio dihentikan.");
+        return;
+      }
+      if (currentFiltered.length === 0) {
+        setAudioStatus("⚠️ Tidak ada soal yang tampil untuk dibacakan.");
+        return;
+      }
+      stopSpeech();
+      isReadingAll = true;
+      readingQueue = currentFiltered.slice();
+      readingIndex = 0;
+      playNextInQueue();
+    }
+
+    function togglePauseResume() {
+      if (!ttsSupported) return;
+      try {
+        if (!isPaused) {
+          window.speechSynthesis.pause();
+          isPaused = true;
+          setAudioStatus("⏸️ Pembacaan dijeda. Klik <strong>Lanjutkan</strong> untuk meneruskan.");
+        } else {
+          window.speechSynthesis.resume();
+          isPaused = false;
+          setAudioStatus("▶️ Melanjutkan pembacaan audio...");
+        }
+        updateAudioButtons();
+      } catch (e) {}
+    }
+
+    // Inisialisasi Speech Recognition untuk Pencarian Suara
+    function initVoiceSearch() {
+      if (!SpeechRecognitionAPI) {
+        voiceSearchBtn.addEventListener("click", () => {
+          setAudioStatus("⚠️ Browser Anda tidak mendukung <strong>Cari Suara</strong> (gunakan Chrome/Edge terbaru).");
+        });
+        return;
+      }
+
+      recognition = new SpeechRecognitionAPI();
+      recognition.lang = "id-ID";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isListening = true;
+        voiceSearchBtn.classList.add("listening");
+        voiceSearchBtn.textContent = "🎙️ Mendengarkan...";
+        setAudioStatus("🎙️ Silakan ucapkan kalimat atau kata kunci soal yang ingin dicari...");
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = (event.results[0] && event.results[0][0]) ? event.results[0][0].transcript : "";
+        if (transcript) {
+          searchInput.value = transcript.trim();
+          filterSoal();
+          setAudioStatus(`🔎 Teks terdeteksi: <strong>"${escapeHtml(transcript)}"</strong> — Ditemukan <strong>${currentFiltered.length}</strong> soal cocok.`);
+          if (currentFiltered.length > 0) {
+            const firstCard = soalContainer.querySelector(".soal-card");
+            if (firstCard) firstCard.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
+      };
+
+      recognition.onerror = (event) => {
+        isListening = false;
+        voiceSearchBtn.classList.remove("listening");
+        voiceSearchBtn.textContent = "🎙️ Cari Suara";
+        setAudioStatus(`⚠️ Pencarian suara gagal (${escapeHtml(event.error || "tidak diketahui")}). Pastikan izin mikrofon aktif.`);
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        voiceSearchBtn.classList.remove("listening");
+        voiceSearchBtn.textContent = "🎙️ Cari Suara";
+      };
+
+      voiceSearchBtn.addEventListener("click", () => {
+        if (isListening) {
+          try { recognition.stop(); } catch (e) {}
+        } else {
+          if (isReadingAll || currentSpeakingId) stopSpeech();
+          try { recognition.start(); } catch (e) {
+            setAudioStatus("⚠️ Tidak dapat mengakses mikrofon saat ini.");
+          }
+        }
+      });
+    }
+
+    function renderSoal(list) {
+      soalContainer.innerHTML = "";
+      if (list.length === 0) {
+        emptyState.style.display = "block";
+        return;
+      }
+      emptyState.style.display = "none";
+
+      list.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "soal-card";
+        card.dataset.id = item.id;
+        if (currentSpeakingId === item.id) {
+          card.classList.add("is-speaking");
+        }
+
+        const isCek = item.status === "Perlu Dicek";
+        const statusClass = isCek ? "status-cek" : "status-tepat";
+
+        const opsiHtml = Array.isArray(item.opsi) && item.opsi.length > 0
+          ? `<ul class="opsi-list">${item.opsi.map((opt, idx) => {
+              const label = ["A", "B", "C", "D", "E", "F"][idx] || (idx + 1);
+              const correct = isCorrectOpt(opt, item.jawaban);
+              return `<li class="${correct ? "correct-opt" : ""}"><strong>${label}.</strong> ${escapeHtml(opt)}</li>`;
+            }).join("")}</ul>`
+          : "";
+
+        card.innerHTML = `
+          <div class="soal-meta">
+            <span>SOAL NO. ${item.no} &bull; ${escapeHtml(item.topik)}</span>
+            <div>
+              <span class="badge">${escapeHtml(item.paket)}</span>
+              <span class="status-badge ${statusClass}">${escapeHtml(item.status)}</span>
+            </div>
+          </div>
+          <p class="pertanyaan">${escapeHtml(item.pertanyaan)}</p>
+          <div class="sumber-note">Sumber digabung: <strong>${escapeHtml(item.sumber)}</strong></div>
+          ${opsiHtml}
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="btn-toggle btn-ans" data-id="${item.id}">Lihat Jawaban</button>
+            <button type="button" class="btn-toggle btn-ana" data-id="${item.id}">Lihat Analisis</button>
+            <button type="button" class="btn-toggle btn-read-card${currentSpeakingId === item.id ? " active" : ""}" data-id="${item.id}">${currentSpeakingId === item.id ? "🔊 Sedang Dibaca" : "🔊 Baca"}</button>
+          </div>
+          <div class="jawaban-box" id="jawaban-${item.id}">
+            <strong>Jawaban:</strong> ${escapeHtml(item.jawaban)}
+          </div>
+          <div class="analisis-box" id="analisis-${item.id}">
+            <strong>Analisis:</strong> ${escapeHtml(item.analisis)}
+          </div>
+        `;
+
+        const btnAns = card.querySelector(".btn-ans");
+        const boxAns = card.querySelector(".jawaban-box");
+        const btnAna = card.querySelector(".btn-ana");
+        const boxAna = card.querySelector(".analisis-box");
+        const btnRead = card.querySelector(".btn-read-card");
+
+        if (semuaTerbuka) {
+          boxAns.classList.add("show");
+          btnAns.textContent = "Sembunyikan Jawaban";
+        }
+        if (semuaAnalisisTerbuka) {
+          boxAna.classList.add("show");
+          btnAna.textContent = "Sembunyikan Analisis";
+        }
+
+        btnAns.addEventListener("click", () => {
+          const isOpen = boxAns.classList.toggle("show");
+          btnAns.textContent = isOpen ? "Sembunyikan Jawaban" : "Lihat Jawaban";
+        });
+
+        btnAna.addEventListener("click", () => {
+          const isOpen = boxAna.classList.toggle("show");
+          btnAna.textContent = isOpen ? "Sembunyikan Analisis" : "Lihat Analisis";
+        });
+
+        btnRead.addEventListener("click", () => {
+          if (currentSpeakingId === item.id && !isReadingAll) {
+            stopSpeech();
+            setAudioStatus("⏹️ Pembacaan dihentikan.");
+          } else {
+            stopSpeech();
+            speakItem(item);
+          }
+        });
+
+        soalContainer.appendChild(card);
+      });
+    }
+
+    function filterSoal() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      currentFiltered = dataSoal.filter((item) => {
+        const matchPaket =
+          paketAktif === "all" ||
+          (paketAktif === "Perlu Dicek" ? item.status === "Perlu Dicek" : item.paket === paketAktif);
+
+        const opsiText = Array.isArray(item.opsi) ? item.opsi.join(" ").toLowerCase() : "";
+        const matchKeyword =
+          !keyword ||
+          String(item.no).includes(keyword) ||
+          item.paket.toLowerCase().includes(keyword) ||
+          item.sumber.toLowerCase().includes(keyword) ||
+          item.topik.toLowerCase().includes(keyword) ||
+          item.pertanyaan.toLowerCase().includes(keyword) ||
+          item.jawaban.toLowerCase().includes(keyword) ||
+          item.analisis.toLowerCase().includes(keyword) ||
+          opsiText.includes(keyword);
+
+        return matchPaket && matchKeyword;
+      });
+      renderSoal(currentFiltered);
+    }
+
+    document.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        paketAktif = chip.dataset.paket;
+        document.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        filterSoal();
+      });
+    });
+
+    searchInput.addEventListener("input", filterSoal);
+
+    toggleAllBtn.addEventListener("click", () => {
+      semuaTerbuka = !semuaTerbuka;
+      toggleAllBtn.textContent = semuaTerbuka ? "Sembunyikan Semua Jawaban" : "Tampilkan Semua Jawaban";
+      document.querySelectorAll(".jawaban-box").forEach((box) => box.classList.toggle("show", semuaTerbuka));
+      document.querySelectorAll(".btn-ans").forEach((btn) => {
+        btn.textContent = semuaTerbuka ? "Sembunyikan Jawaban" : "Lihat Jawaban";
+      });
+    });
+
+    toggleAnalisisAllBtn.addEventListener("click", () => {
+      semuaAnalisisTerbuka = !semuaAnalisisTerbuka;
+      toggleAnalisisAllBtn.textContent = semuaAnalisisTerbuka ? "Sembunyikan Semua Analisis" : "Tampilkan Semua Analisis";
+      document.querySelectorAll(".analisis-box").forEach((box) => box.classList.toggle("show", semuaAnalisisTerbuka));
+      document.querySelectorAll(".btn-ana").forEach((btn) => {
+        btn.textContent = semuaAnalisisTerbuka ? "Sembunyikan Analisis" : "Lihat Analisis";
+      });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      paketAktif = "all";
+      document.querySelectorAll(".filter-chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.paket === "all");
+      });
+      filterSoal();
+    });
+
+    themeToggleBtn.addEventListener("click", () => {
+      const dark = document.body.classList.toggle("dark-mode");
+      themeToggleBtn.textContent = dark ? "☀️ Mode Terang" : "🌙 Mode Gelap";
+    });
+
+    // Event Listener Kontrol Audio
+    readAllBtn.addEventListener("click", toggleReadAll);
+    pauseResumeBtn.addEventListener("click", togglePauseResume);
+    stopAudioBtn.addEventListener("click", () => {
+      stopSpeech();
+      setAudioStatus("⏹️ Pembacaan audio dihentikan.");
+    });
+
+    initVoiceSearch();
+    renderSoal(currentFiltered);
+  </script>
+</body>
+</html>
